@@ -8,7 +8,11 @@ import 'package:zvolta_flutter/presentation/screens/bookings/bookings_screen.dar
 import 'package:zvolta_flutter/presentation/screens/home/home_screen.dart';
 import 'package:zvolta_flutter/presentation/screens/main/main_shell_screen.dart';
 import 'package:zvolta_flutter/presentation/screens/map/map_screen.dart';
+import 'package:zvolta_flutter/presentation/screens/profile/my_impact_screen.dart';
+import 'package:zvolta_flutter/presentation/screens/profile/my_vehicles_screen.dart';
+import 'package:zvolta_flutter/presentation/screens/profile/personal_information_screen.dart';
 import 'package:zvolta_flutter/presentation/screens/profile/profile_screen.dart';
+import 'package:zvolta_flutter/presentation/screens/profile/profile_settings_screen.dart';
 import 'package:zvolta_flutter/presentation/screens/splash/splash_screen.dart';
 import 'package:zvolta_flutter/presentation/screens/wallet/wallet_screen.dart';
 
@@ -94,6 +98,33 @@ class AppRouter {
                 path: RouteConstants.profile,
                 name: 'profile',
                 builder: (context, state) => const ProfileScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'my-impact',
+                    name: 'profileMyImpact',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (context, state) => const MyImpactScreen(),
+                  ),
+                  GoRoute(
+                    path: 'personal-information',
+                    name: 'profilePersonalInfo',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (context, state) =>
+                        const PersonalInformationScreen(),
+                  ),
+                  GoRoute(
+                    path: 'my-vehicles',
+                    name: 'profileMyVehicles',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (context, state) => const MyVehiclesScreen(),
+                  ),
+                  GoRoute(
+                    path: 'settings',
+                    name: 'profileSettings',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (context, state) => const ProfileSettingsScreen(),
+                  ),
+                ],
               ),
             ],
           ),

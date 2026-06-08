@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zvolta_flutter/core/constants/app_colors.dart';
-import 'package:zvolta_flutter/presentation/widgets/home/home_dashboard_card.dart';
+import 'package:zvolta_flutter/presentation/widgets/profile/profile_surface_card.dart';
 import 'package:zvolta_flutter/presentation/widgets/profile/profile_vehicle.dart';
 
 class ProfileVehicleCard extends StatelessWidget {
@@ -9,119 +9,50 @@ class ProfileVehicleCard extends StatelessWidget {
     required this.vehicle,
     required this.onEditTap,
     required this.onDeleteTap,
+    this.chargePercent = 82,
   });
 
   final ProfileVehicle vehicle;
   final VoidCallback onEditTap;
   final VoidCallback onDeleteTap;
+  final int chargePercent;
 
   @override
   Widget build(BuildContext context) {
-    return HomeDashboardCard(
+    return ProfileSurfaceCard(
       padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Stack(
-            children: [
-              ClipRRect(
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(15),
-                ),
-                child: Container(
-                  width: double.infinity,
-                  height: 160,
-                  color: AppColors.shimmerGreyColor,
-                  child: Icon(
-                    Icons.directions_car_outlined,
-                    size: 72,
-                    color: AppColors.homeIconGreen.withValues(alpha: 0.45),
-                  ),
-                ),
-              ),
-              if (vehicle.isPrimary)
-                Positioned(
-                  top: 12,
-                  right: 12,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.homePrimaryGreen,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Text(
-                      'Primary Vehicle',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.whiteColor,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
+          if (vehicle.isPrimary) _VehicleHero(vehicle: vehicle, chargePercent: chargePercent),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Reg No: ${vehicle.registrationNumber}',
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.blackColor,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            vehicle.year,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: AppColors.homeSubtitleGrey,
-                            ),
-                          ),
-                        ],
+                if (!vehicle.isPrimary) ...[
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: _VehicleTitle(vehicle: vehicle)),
+                      _VehicleActions(
+                        onEditTap: onEditTap,
+                        onDeleteTap: onDeleteTap,
                       ),
-                    ),
-                    GestureDetector(
-                      onTap: onEditTap,
-                      behavior: HitTestBehavior.opaque,
-                      child: const Padding(
-                        padding: EdgeInsets.all(4),
-                        child: Icon(
-                          Icons.edit_outlined,
-                          size: 20,
-                          color: AppColors.blackColor,
-                        ),
+                    ],
+                  ),
+                ] else ...[
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: _VehicleTitle(vehicle: vehicle)),
+                      _VehicleActions(
+                        onEditTap: onEditTap,
+                        onDeleteTap: onDeleteTap,
                       ),
-                    ),
-                    const SizedBox(width: 4),
-                    GestureDetector(
-                      onTap: onDeleteTap,
-                      behavior: HitTestBehavior.opaque,
-                      child: const Padding(
-                        padding: EdgeInsets.all(4),
-                        child: Icon(
-                          Icons.delete_outline_rounded,
-                          size: 20,
-                          color: AppColors.removeColor,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: 14),
                 Row(
                   children: [
@@ -139,7 +70,7 @@ class ProfileVehicleCard extends StatelessWidget {
                         icon: Icons.trending_up_rounded,
                         iconColor: AppColors.homeIconGreen,
                         label: 'Efficiency',
-                        value: '${vehicle.efficiencyKmPerKwh.toInt()} KM/Kwh',
+                        value: '${vehicle.efficiencyKmPerKwh.toInt()} KM/kWh',
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -181,6 +112,211 @@ class ProfileVehicleCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _VehicleHero extends StatelessWidget {
+  const _VehicleHero({
+    required this.vehicle,
+    required this.chargePercent,
+  });
+
+  final ProfileVehicle vehicle;
+  final int chargePercent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          child: Container(
+            width: double.infinity,
+            height: 150,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xFFE8F5EE),
+                  Color(0xFFD4EDDF),
+                ],
+              ),
+            ),
+            child: Icon(
+              Icons.directions_car_filled_outlined,
+              size: 100,
+              color: AppColors.homeIconGreen.withValues(alpha: 0.25),
+            ),
+          ),
+        ),
+        Positioned(
+          top: 12,
+          left: 12,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: AppColors.homePrimaryGreen,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.check_circle_rounded,
+                  size: 14,
+                  color: AppColors.whiteColor,
+                ),
+                SizedBox(width: 4),
+                Text(
+                  'Primary',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.whiteColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Positioned(
+          top: 12,
+          right: 12,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: AppColors.whiteColor,
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.blackColor.withValues(alpha: 0.08),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    value: chargePercent / 100,
+                    strokeWidth: 3,
+                    backgroundColor: AppColors.shimmerGreyColor,
+                    color: AppColors.homePrimaryGreen,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '$chargePercent% charge',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.blackColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _VehicleTitle extends StatelessWidget {
+  const _VehicleTitle({required this.vehicle});
+
+  final ProfileVehicle vehicle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          vehicle.registrationNumber,
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+            color: AppColors.blackColor,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          '${vehicle.make} ${vehicle.model} · ${vehicle.year}',
+          style: const TextStyle(
+            fontSize: 13,
+            color: AppColors.homeSubtitleGrey,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _VehicleActions extends StatelessWidget {
+  const _VehicleActions({
+    required this.onEditTap,
+    required this.onDeleteTap,
+  });
+
+  final VoidCallback onEditTap;
+  final VoidCallback onDeleteTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        _ActionButton(
+          icon: Icons.edit_outlined,
+          borderColor: AppColors.myAccountBorderColor,
+          iconColor: AppColors.greyColor,
+          onTap: onEditTap,
+        ),
+        const SizedBox(width: 8),
+        _ActionButton(
+          icon: Icons.delete_outline_rounded,
+          borderColor: AppColors.removeColor.withValues(alpha: 0.35),
+          iconColor: AppColors.removeColor,
+          onTap: onDeleteTap,
+        ),
+      ],
+    );
+  }
+}
+
+class _ActionButton extends StatelessWidget {
+  const _ActionButton({
+    required this.icon,
+    required this.borderColor,
+    required this.iconColor,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color borderColor;
+  final Color iconColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: borderColor),
+        ),
+        child: Icon(icon, size: 18, color: iconColor),
       ),
     );
   }

@@ -10,5 +10,9 @@ class RouteConstants {
   static const String bookings = '/bookings';
   static const String wallet = '/wallet';
   static const String profile = '/profile';
+  static const String profileMyImpact = '/profile/my-impact';
+  static const String profilePersonalInfo = '/profile/personal-information';
+  static const String profileMyVehicles = '/profile/my-vehicles';
+  static const String profileSettings = '/profile/settings';
   static const String chargeSessions = '/home/charge-sessions';
 }
