@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:zvolta_flutter/core/constants/app_colors.dart';
 import 'package:zvolta_flutter/presentation/widgets/home/home_dashboard_card.dart';
 
-/// Weather and range impact card.
+/// Weather and range impact card backed by live device location data.
 class HomeWeatherRangeCard extends StatelessWidget {
   const HomeWeatherRangeCard({
     super.key,
@@ -19,6 +19,8 @@ class HomeWeatherRangeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isUnavailable = weatherCondition == 'Unavailable';
+
     return HomeDashboardCard(
       child: Row(
         children: [
@@ -29,8 +31,8 @@ class HomeWeatherRangeCard extends StatelessWidget {
               color: AppColors.homePrimaryGreen,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
-              Icons.wb_sunny_outlined,
+            child: Icon(
+              _weatherIcon(weatherCondition),
               color: AppColors.whiteColor,
               size: 26,
             ),
@@ -41,7 +43,9 @@ class HomeWeatherRangeCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '$weatherCondition, $temperatureCelsius°C',
+                  isUnavailable
+                      ? weatherCondition
+                      : '$weatherCondition, $temperatureCelsius°C',
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -71,7 +75,7 @@ class HomeWeatherRangeCard extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                '$rangeImpactKm km',
+                isUnavailable ? '--' : '$rangeImpactKm km',
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
@@ -83,5 +87,17 @@ class HomeWeatherRangeCard extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  IconData _weatherIcon(String condition) {
+    return switch (condition.toLowerCase()) {
+      'clear' => Icons.wb_sunny_outlined,
+      'cloudy' => Icons.cloud_outlined,
+      'foggy' => Icons.foggy,
+      'rainy' || 'showers' => Icons.grain,
+      'snowy' => Icons.ac_unit,
+      'stormy' => Icons.thunderstorm_outlined,
+      _ => Icons.location_on_outlined,
+    };
   }
 }

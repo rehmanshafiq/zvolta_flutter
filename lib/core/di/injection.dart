@@ -1,6 +1,7 @@
 import 'package:get_it/get_it.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zvolta_flutter/core/constants/app_constants.dart';
+import 'package:zvolta_flutter/core/services/device_location_service.dart';
 import 'package:zvolta_flutter/core/network/api_client.dart';
 import 'package:zvolta_flutter/core/network/error_parser.dart';
 import 'package:zvolta_flutter/data/datasources/app_datasource.dart';
@@ -9,6 +10,7 @@ import 'package:zvolta_flutter/data/services/app_api_service.dart';
 import 'package:zvolta_flutter/domain/repositories/app_repository.dart';
 import 'package:zvolta_flutter/domain/usecases/check_app_initialized_usecase.dart';
 import 'package:zvolta_flutter/data/datasources/home_datasource.dart';
+import 'package:zvolta_flutter/data/services/weather_api_service.dart';
 import 'package:zvolta_flutter/data/repositories/home_repository_impl.dart';
 import 'package:zvolta_flutter/domain/repositories/home_repository.dart';
 import 'package:zvolta_flutter/domain/usecases/get_home_dashboard_usecase.dart';
@@ -70,7 +72,14 @@ Future<void> configureDependencies() async {
 
   sl
     ..registerLazySingleton(() => CheckAppInitializedUseCase(sl()))
-    ..registerLazySingleton<HomeLocalDataSource>(HomeLocalDataSourceImpl.new)
+    ..registerLazySingleton(DeviceLocationService.new)
+    ..registerLazySingleton(WeatherApiService.new)
+    ..registerLazySingleton<HomeLocalDataSource>(
+      () => HomeLocalDataSourceImpl(
+        locationService: sl(),
+        weatherApiService: sl(),
+      ),
+    )
     ..registerLazySingleton<HomeRepository>(
       () => HomeRepositoryImpl(localDataSource: sl()),
     )
