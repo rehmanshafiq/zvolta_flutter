@@ -200,6 +200,7 @@
 				97C146EB1CF9000F007C117D /* Frameworks */,
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
+				A1B2C3D41E80000000000002 /* Strip xattrs before Embed Pods */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 				20104FD41DE8DED0C5B302D8 /* [CP] Embed Pods Frameworks */,
 				FF1FCF18AD3A8F5F85A2FCB8 /* [CP] Copy Pods Resources */,
@@ -321,7 +322,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set +e\nexport COPYFILE_DISABLE=1\n/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build\nBUILD_FAILED=$?\nIOS_BUILD=\"${FLUTTER_APPLICATION_PATH}/build/ios/${CONFIGURATION}${EFFECTIVE_PLATFORM_NAME}\"\nfor FW in Flutter.framework App.framework; do\n  PRODUCT=\"${IOS_BUILD}/${FW}\"\n  if [ -e \"$PRODUCT\" ]; then\n    TMP=\"${PRODUCT}.nostxattr\"\n    /bin/rm -rf \"$TMP\"\n    /bin/cp -R -X \"$PRODUCT\" \"$TMP\"\n    /bin/rm -rf \"$PRODUCT\"\n    /bin/mv \"$TMP\" \"$PRODUCT\"\n    /usr/bin/codesign --force --sign - \"$PRODUCT\" 2>/dev/null || true\n  fi\ndone\nif [ -e \"${IOS_BUILD}/App.framework\" ] && /usr/bin/codesign --verify \"${IOS_BUILD}/App.framework\" 2>/dev/null; then\n  exit 0\nfi\nexit $BUILD_FAILED\n";
+			shellScript = "export COPYFILE_DISABLE=1\n/bin/sh \"${SRCROOT}/strip_xattrs.sh\" pre\nset +e\n/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build\nBUILD_FAILED=$?\n/bin/sh \"${SRCROOT}/strip_xattrs.sh\" post\nIOS_BUILD=\"${FLUTTER_APPLICATION_PATH}/build/ios/${CONFIGURATION}${EFFECTIVE_PLATFORM_NAME}\"\nif [ -e \"${IOS_BUILD}/App.framework/App\" ] && /usr/bin/codesign --verify \"${IOS_BUILD}/App.framework\" 2>/dev/null; then\n  exit 0\nfi\nexit $BUILD_FAILED\n";
 		};
 		A1B2C3D41E80000000000001 /* Strip xattrs before CodeSign */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -336,7 +337,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "export COPYFILE_DISABLE=1\nAPP=\"${TARGET_BUILD_DIR}/${WRAPPER_NAME}\"\nif [ -e \"$APP\" ]; then\n  TMP=\"${APP}.nostxattr\"\n  /bin/rm -rf \"$TMP\"\n  /bin/cp -R -X \"$APP\" \"$TMP\"\n  /bin/rm -rf \"$APP\"\n  /bin/mv \"$TMP\" \"$APP\"\nfi\n";
+			shellScript = "export COPYFILE_DISABLE=1\n/bin/sh \"${SRCROOT}/strip_xattrs.sh\" final\n";
+		};
+		A1B2C3D41E80000000000002 /* Strip xattrs before Embed Pods */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Strip xattrs before Embed Pods";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "export COPYFILE_DISABLE=1\n/bin/sh \"${SRCROOT}/strip_xattrs.sh\" embed\n";
 		};
 		E67CCDF15EFB91334B663E36 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;

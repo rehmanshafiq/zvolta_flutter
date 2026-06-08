@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zvolta_flutter/core/constants/route_constants.dart';
+import 'package:zvolta_flutter/presentation/screens/auth/login_screen.dart';
+import 'package:zvolta_flutter/presentation/screens/auth/signup_screen.dart';
 import 'package:zvolta_flutter/presentation/screens/charge_sessions/charge_sessions_screen.dart';
 import 'package:zvolta_flutter/presentation/screens/bookings/bookings_screen.dart';
 import 'package:zvolta_flutter/presentation/screens/home/home_screen.dart';
@@ -25,6 +27,16 @@ class AppRouter {
         path: RouteConstants.splash,
         name: 'splash',
         builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: RouteConstants.login,
+        name: 'login',
+        builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: RouteConstants.signup,
+        name: 'signup',
+        builder: (context, state) => const SignUpScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

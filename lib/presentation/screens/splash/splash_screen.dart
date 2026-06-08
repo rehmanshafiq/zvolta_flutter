@@ -41,7 +41,7 @@ class _SplashView extends StatelessWidget {
         body: BlocListener<SplashBloc, SplashState>(
           listener: (context, state) {
             if (state is SplashReady) {
-              context.go(RouteConstants.home);
+              context.go(RouteConstants.login);
             }
           },
           child: BlocBuilder<SplashBloc, SplashState>(

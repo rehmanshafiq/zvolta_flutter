@@ -63,4 +63,8 @@ post_install do |installer|
   system('rm', '-rf', build_native_assets) if File.exist?(build_native_assets) && !File.symlink?(build_native_assets)
   FileUtils.ln_sf(cache_ios, build_ios) unless File.symlink?(build_ios)
   FileUtils.ln_sf(cache_native_assets, build_native_assets) unless File.symlink?(build_native_assets)
+
+  # Remove provenance/resource-fork metadata that breaks codesign on macOS.
+  pods_root = installer.sandbox.root.to_s
+  system('xattr', '-cr', pods_root) if File.directory?(pods_root)
 end
