@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:zvolta_flutter/core/constants/app_colors.dart';
 import 'package:zvolta_flutter/core/di/injection.dart';
 import 'package:zvolta_flutter/domain/entities/booking_entity.dart';
 import 'package:zvolta_flutter/domain/entities/wallet_entity.dart';
@@ -15,6 +14,7 @@ import 'package:zvolta_flutter/presentation/widgets/wallet/wallet_history_transa
 import 'package:zvolta_flutter/presentation/widgets/wallet/wallet_plans_coming_soon.dart';
 import 'package:zvolta_flutter/presentation/widgets/wallet/wallet_promo_section.dart';
 import 'package:zvolta_flutter/presentation/widgets/wallet/wallet_top_up_bottom_sheet.dart';
+import 'package:zvolta_flutter/presentation/widgets/profile/profile_screen_scaffold.dart';
 import 'package:zvolta_flutter/presentation/widgets/wallet/wallet_weekend_banner.dart';
 
 /// Wallet tab — balance, promo offers, history, and plans.
@@ -62,11 +62,9 @@ class _WalletView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.homeBackground,
-      body: SafeArea(
-        bottom: false,
-        child: BlocBuilder<WalletBloc, WalletState>(
+    return ProfileScreenScaffold(
+      applyStatusBarStyle: false,
+      body: BlocBuilder<WalletBloc, WalletState>(
           builder: (context, state) {
             return switch (state) {
               WalletInitial() || WalletLoading() =>
@@ -113,7 +111,6 @@ class _WalletView extends StatelessWidget {
             };
           },
         ),
-      ),
     );
   }
 }

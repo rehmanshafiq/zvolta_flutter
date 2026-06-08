@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:zvolta_flutter/core/constants/app_colors.dart';
 import 'package:zvolta_flutter/core/constants/route_constants.dart';
 import 'package:zvolta_flutter/presentation/widgets/profile/profile_account_tile.dart';
+import 'package:zvolta_flutter/presentation/widgets/profile/profile_screen_scaffold.dart';
 import 'package:zvolta_flutter/presentation/widgets/profile/profile_achievement_badge.dart';
 import 'package:zvolta_flutter/presentation/widgets/profile/profile_header.dart';
 import 'package:zvolta_flutter/presentation/widgets/profile/profile_section_label.dart';
@@ -14,11 +15,9 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.homeBackground,
-      body: SafeArea(
-        bottom: false,
-        child: CustomScrollView(
+    return ProfileScreenScaffold(
+      applyStatusBarStyle: false,
+      body: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             const SliverToBoxAdapter(
@@ -121,7 +120,6 @@ class ProfileScreen extends StatelessWidget {
             ),
           ],
         ),
-      ),
     );
   }
 }

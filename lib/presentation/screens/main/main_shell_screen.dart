@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zvolta_flutter/core/di/injection.dart';
-import 'package:zvolta_flutter/presentation/bloc/bottom_nav/bottom_nav_bloc.dart';
+import 'package:zvolta_flutter/core/utils/app_status_bar.dart';
 import 'package:zvolta_flutter/presentation/bloc/bottom_nav/bottom_nav_event.dart';
+import 'package:zvolta_flutter/presentation/bloc/bottom_nav/bottom_nav_bloc.dart';
 import 'package:zvolta_flutter/presentation/widgets/app_bottom_nav_bar.dart';
 
 /// Shell scaffold wrapping [StatefulNavigationShell].
@@ -73,11 +74,18 @@ class _MainShellViewState extends State<_MainShellView> {
     // GoRouter index drives highlight; Bloc stays in sync via lifecycle hooks.
     final selectedIndex = widget.navigationShell.currentIndex;
 
-    return Scaffold(
-      body: widget.navigationShell,
-      bottomNavigationBar: AppBottomNavBar(
-        currentIndex: selectedIndex,
-        onItemSelected: _onItemSelected,
+    final usesGreenStatusBar =
+        selectedIndex == BottomNavTab.profile.index ||
+        selectedIndex == BottomNavTab.wallet.index;
+
+    return AppStatusBarScope(
+      style: usesGreenStatusBar ? AppStatusBar.profile : AppStatusBar.light,
+      child: Scaffold(
+        body: widget.navigationShell,
+        bottomNavigationBar: AppBottomNavBar(
+          currentIndex: selectedIndex,
+          onItemSelected: _onItemSelected,
+        ),
       ),
     );
   }

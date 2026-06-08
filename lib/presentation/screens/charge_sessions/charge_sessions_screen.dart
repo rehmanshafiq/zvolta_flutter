@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zvolta_flutter/core/constants/app_colors.dart';
+import 'package:zvolta_flutter/core/utils/app_status_bar.dart';
 import 'package:zvolta_flutter/core/di/injection.dart';
 import 'package:zvolta_flutter/presentation/bloc/charge_sessions/charge_sessions_bloc.dart';
 import 'package:zvolta_flutter/presentation/bloc/charge_sessions/charge_sessions_event.dart';
@@ -29,10 +30,12 @@ class _ChargeSessionsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AppStatusBarScope(
+      style: AppStatusBar.light,
+      child: Scaffold(
       backgroundColor: AppColors.homeBackground,
       appBar: AppBar(
-        backgroundColor: AppColors.homeBackground,
+        backgroundColor: AppColors.whiteColor,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
@@ -102,6 +105,7 @@ class _ChargeSessionsView extends StatelessWidget {
           };
         },
       ),
+    ),
     );
   }
 }

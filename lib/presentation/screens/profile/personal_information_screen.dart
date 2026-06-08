@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zvolta_flutter/core/constants/app_colors.dart';
+import 'package:zvolta_flutter/presentation/widgets/profile/profile_screen_scaffold.dart';
 import 'package:zvolta_flutter/presentation/widgets/profile/profile_sub_screen_header.dart';
 import 'package:zvolta_flutter/presentation/widgets/profile/profile_surface_card.dart';
 
@@ -15,11 +16,9 @@ class PersonalInformationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.homeBackground,
-      body: SafeArea(
-        bottom: false,
-        child: CustomScrollView(
+    return ProfileScreenScaffold(
+      respectBottomInset: true,
+      body: CustomScrollView(
           slivers: [
             SliverToBoxAdapter(
               child: ProfileSubScreenHeader(
@@ -133,7 +132,6 @@ class PersonalInformationScreen extends StatelessWidget {
             ),
           ],
         ),
-      ),
     );
   }
 }
