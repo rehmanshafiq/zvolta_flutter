@@ -36,35 +36,35 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Column(
                       children: [
-                        _SettingsTile(
-                          icon: Icons.notifications_outlined,
-                          iconBg: const Color(0xFFE3F2FD),
-                          iconColor: AppColors.mapPinBlueColor,
-                          title: 'Push Notifications',
-                          subtitle: 'Charging & booking alerts',
-                          trailing: Switch.adaptive(
-                            value: _pushNotifications,
-                            activeTrackColor: AppColors.homeIconGreen,
-                            onChanged: (value) {
-                              setState(() => _pushNotifications = value);
-                            },
-                          ),
-                        ),
-                        const Divider(height: 1, color: AppColors.myAccountBorderColor),
-                        const _SettingsTile(
-                          icon: Icons.credit_card_outlined,
-                          iconBg: Color(0xFFE4F4E8),
-                          iconColor: AppColors.homePrimaryGreen,
-                          title: 'Payment Methods',
-                          subtitle: '1 card linked',
-                          showChevron: true,
-                        ),
+                        // _SettingsTile(
+                        //   icon: Icons.notifications_outlined,
+                        //   iconBg: const Color(0xFFE3F2FD),
+                        //   iconColor: AppColors.mapPinBlueColor,
+                        //   title: 'Push Notifications',
+                        //   subtitle: 'Charging & booking alerts',
+                        //   trailing: Switch.adaptive(
+                        //     value: _pushNotifications,
+                        //     activeTrackColor: AppColors.homeIconGreen,
+                        //     onChanged: (value) {
+                        //       setState(() => _pushNotifications = value);
+                        //     },
+                        //   ),
+                        // ),
+                        // const Divider(height: 1, color: AppColors.myAccountBorderColor),
+                        // const _SettingsTile(
+                        //   icon: Icons.credit_card_outlined,
+                        //   iconBg: Color(0xFFE4F4E8),
+                        //   iconColor: AppColors.homePrimaryGreen,
+                        //   title: 'Payment Methods',
+                        //   subtitle: '1 card linked',
+                        //   showChevron: true,
+                        // ),
                         const Divider(height: 1, color: AppColors.myAccountBorderColor),
                         const _SettingsTile(
                           icon: Icons.shield_outlined,
                           iconBg: Color(0xFFFFF3E0),
                           iconColor: AppColors.homeRangeImpactOrange,
-                          title: 'Privacy & Security',
+                          title: 'Terms & Conditions',
                           subtitle: 'Data & permissions',
                           showChevron: true,
                         ),

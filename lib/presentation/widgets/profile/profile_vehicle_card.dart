@@ -182,48 +182,6 @@ class _VehicleHero extends StatelessWidget {
             ),
           ),
         ),
-        Positioned(
-          top: 12,
-          right: 12,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: AppColors.whiteColor,
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.blackColor.withValues(alpha: 0.08),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(
-                    value: chargePercent / 100,
-                    strokeWidth: 3,
-                    backgroundColor: AppColors.shimmerGreyColor,
-                    color: AppColors.homePrimaryGreen,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  '$chargePercent% charge',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.blackColor,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
       ],
     );
   }

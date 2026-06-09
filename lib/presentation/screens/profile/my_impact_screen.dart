@@ -82,23 +82,24 @@ class MyImpactScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 20),
-                  const ProfileSectionLabel(
-                    label: 'Eco Impact',
-                    icon: Icons.eco_outlined,
-                  ),
-                  const _EcoImpactCard(),
+                  // const ProfileSectionLabel(
+                  //   label: 'Eco Impact',
+                  //   icon: Icons.eco_outlined,
+                  // ),
+                  // const _EcoImpactCard(),
                   const SizedBox(height: 20),
                   const ProfileSectionLabel(
                     label: 'Achievements',
                     icon: Icons.emoji_events_outlined,
-                    trailing: Text(
-                      '2 / 6',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.homeIconGreen,
-                      ),
-                    ),
+                      trailing: null,
+                    // trailing: Text(
+                    //   '2 / 6',
+                    //   style: TextStyle(
+                    //     fontSize: 12,
+                    //     fontWeight: FontWeight.w700,
+                    //     color: AppColors.homeIconGreen,
+                    //   ),
+                    // ),
                   ),
                   ProfileSurfaceCard(
                     child: Row(
