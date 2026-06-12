@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zvolta_flutter/core/constants/app_colors.dart';
 import 'package:zvolta_flutter/core/di/injection.dart';
-import 'package:zvolta_flutter/domain/entities/booking_entity.dart';
 import 'package:zvolta_flutter/presentation/bloc/bookings/bookings_bloc.dart';
 import 'package:zvolta_flutter/presentation/bloc/bookings/bookings_event.dart';
 import 'package:zvolta_flutter/presentation/bloc/bookings/bookings_state.dart';
@@ -31,12 +30,6 @@ class BookingsScreen extends StatelessWidget {
 class _BookingsView extends StatelessWidget {
   const _BookingsView();
 
-  void _showSnackBar(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -62,10 +55,7 @@ class _BookingsView extends StatelessWidget {
                           (s) => s is BookingsLoaded || s is BookingsFailure,
                         );
                   },
-                  child: _BookingsContent(
-                    state: state,
-                    onScanTap: () => _showSnackBar(context, 'Opening scanner...'),
-                  ),
+                  child: _BookingsContent(state: state),
                 ),
             };
           },
@@ -76,16 +66,12 @@ class _BookingsView extends StatelessWidget {
 }
 
 class _BookingsContent extends StatelessWidget {
-  const _BookingsContent({
-    required this.state,
-    required this.onScanTap,
-  });
+  const _BookingsContent({required this.state});
 
   /// Max history rows shown on the main screen; the rest live in "View all".
   static const _recentHistoryCount = 3;
 
   final BookingsLoaded state;
-  final VoidCallback onScanTap;
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +88,6 @@ class _BookingsContent extends StatelessWidget {
         _BookingsHeader(
           reservedCount: upcomingBookings.length,
           completedCount: historyBookings.length,
-          onScanTap: onScanTap,
         ),
         const SizedBox(height: 22),
         const BookingsSectionLabel(
@@ -112,7 +97,7 @@ class _BookingsContent extends StatelessWidget {
         const SizedBox(height: 10),
         ActiveSessionCard(
           booking: activeBookings.isEmpty ? null : activeBookings.first,
-          onScanTap: onScanTap,
+          onScanTap: () {},
         ),
         const SizedBox(height: 22),
         BookingsSectionLabel(
@@ -131,7 +116,7 @@ class _BookingsContent extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 12),
               child: UpcomingBookingCard(
                 booking: booking,
-                onScanTap: onScanTap,
+                onScanTap: () {},
                 onModifyTap: () {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text('Modify ${booking.stationName}')),
@@ -174,12 +159,10 @@ class _BookingsHeader extends StatelessWidget {
   const _BookingsHeader({
     required this.reservedCount,
     required this.completedCount,
-    required this.onScanTap,
   });
 
   final int reservedCount;
   final int completedCount;
-  final VoidCallback onScanTap;
 
   @override
   Widget build(BuildContext context) {
@@ -211,7 +194,7 @@ class _BookingsHeader extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         GestureDetector(
-          onTap: onScanTap,
+          onTap: () {},
           behavior: HitTestBehavior.opaque,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
