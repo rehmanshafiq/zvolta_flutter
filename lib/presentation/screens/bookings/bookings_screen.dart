@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:zvolta_flutter/core/constants/app_colors.dart';
 import 'package:zvolta_flutter/core/di/injection.dart';
 import 'package:zvolta_flutter/domain/entities/booking_entity.dart';
@@ -8,14 +9,13 @@ import 'package:zvolta_flutter/presentation/bloc/bookings/bookings_event.dart';
 import 'package:zvolta_flutter/presentation/bloc/bookings/bookings_state.dart';
 import 'package:zvolta_flutter/presentation/widgets/app_error_view.dart';
 import 'package:zvolta_flutter/presentation/widgets/app_loading_indicator.dart';
-import 'package:zvolta_flutter/presentation/widgets/bookings/bookings_empty_state.dart';
-import 'package:zvolta_flutter/presentation/widgets/bookings/bookings_scan_button.dart';
-import 'package:zvolta_flutter/presentation/widgets/bookings/bookings_tab_bar.dart';
+import 'package:zvolta_flutter/presentation/widgets/bookings/active_session_card.dart';
+import 'package:zvolta_flutter/presentation/widgets/bookings/bookings_section_label.dart';
 import 'package:zvolta_flutter/presentation/widgets/bookings/charging_receipt_bottom_sheet.dart';
-import 'package:zvolta_flutter/presentation/widgets/bookings/history_booking_card.dart';
+import 'package:zvolta_flutter/presentation/widgets/bookings/history_booking_tile.dart';
 import 'package:zvolta_flutter/presentation/widgets/bookings/upcoming_booking_card.dart';
 
-/// Bookings tab — active, upcoming, and history sessions.
+/// Bookings tab — active session, upcoming reservations, and recent history.
 class BookingsScreen extends StatelessWidget {
   const BookingsScreen({super.key});
 
@@ -81,89 +81,195 @@ class _BookingsContent extends StatelessWidget {
     required this.onScanTap,
   });
 
+  /// Max history rows shown on the main screen; the rest live in "View all".
+  static const _recentHistoryCount = 3;
+
   final BookingsLoaded state;
   final VoidCallback onScanTap;
 
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<BookingsBloc>();
+    final activeBookings = state.activeBookings;
+    final upcomingBookings = state.upcomingBookings;
+    final historyBookings = state.historyBookings;
+    final recentHistory =
+        historyBookings.take(_recentHistoryCount).toList();
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
-        BookingsScanButton(onTap: onScanTap),
-        const SizedBox(height: 16),
-        BookingsTabBar(
-          selectedTab: state.selectedTab,
-          onTabChanged: (tab) => bloc.add(BookingsTabChanged(tab)),
+        _BookingsHeader(
+          reservedCount: upcomingBookings.length,
+          completedCount: historyBookings.length,
+          onScanTap: onScanTap,
         ),
-        const SizedBox(height: 16),
-        ...switch (state.selectedTab) {
-          BookingTab.active => [
-              if (state.activeBookings.isEmpty)
-                const BookingsEmptyState(
-                  title: 'No Active Sessions',
-                  subtitle: "You don't have any active charging sessions",
-                )
-              else
-                ...state.activeBookings.map(
-                  (booking) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: HistoryBookingCard(
-                      booking: booking,
-                      onReceiptTap: () {},
-                    ),
-                  ),
+        const SizedBox(height: 22),
+        const BookingsSectionLabel(
+          icon: Icons.bolt_rounded,
+          label: 'Active now',
+        ),
+        const SizedBox(height: 10),
+        ActiveSessionCard(
+          booking: activeBookings.isEmpty ? null : activeBookings.first,
+          onScanTap: onScanTap,
+        ),
+        const SizedBox(height: 22),
+        BookingsSectionLabel(
+          icon: Icons.event_available_outlined,
+          label: 'Upcoming',
+          trailing: upcomingBookings.isEmpty
+              ? null
+              : BookingsCountBadge(count: upcomingBookings.length),
+        ),
+        const SizedBox(height: 10),
+        if (upcomingBookings.isEmpty)
+          const _SectionEmptyText(text: 'No upcoming reservations')
+        else
+          ...upcomingBookings.map(
+            (booking) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: UpcomingBookingCard(
+                booking: booking,
+                onScanTap: onScanTap,
+                onModifyTap: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Modify ${booking.stationName}')),
+                  );
+                },
+                onCancelTap: () {
+                  bloc.add(BookingCancelled(booking.id));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Booking cancelled')),
+                  );
+                },
+              ),
+            ),
+          ),
+        const SizedBox(height: 10),
+        BookingsSectionLabel(
+          icon: Icons.history_rounded,
+          label: 'History',
+          trailing: historyBookings.isEmpty
+              ? null
+              : BookingsViewAllLink(
+                  onTap: () => context.pushNamed('bookingsHistory'),
                 ),
-            ],
-          BookingTab.upcoming => [
-              if (state.upcomingBookings.isEmpty)
-                const BookingsEmptyState(
-                  title: 'No Upcoming Bookings',
-                  subtitle: "You don't have any upcoming reservations",
-                  icon: Icons.event_outlined,
-                )
-              else
-                ...state.upcomingBookings.map(
-                  (booking) => UpcomingBookingCard(
-                    booking: booking,
-                    onScanTap: onScanTap,
-                    onModifyTap: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Modify ${booking.stationName}')),
-                      );
-                    },
-                    onCancelTap: () {
-                      bloc.add(BookingCancelled(booking.id));
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Booking cancelled')),
-                      );
-                    },
-                  ),
-                ),
-            ],
-          BookingTab.history => [
-              if (state.historyBookings.isEmpty)
-                const BookingsEmptyState(
-                  title: 'No History',
-                  subtitle: 'Your completed sessions will appear here',
-                  icon: Icons.history_rounded,
-                )
-              else
-                ...state.historyBookings.map(
-                  (booking) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: HistoryBookingCard(
-                      booking: booking,
-                      onReceiptTap: () {
-                        ChargingReceiptBottomSheet.show(context, booking);
-                      },
-                    ),
-                  ),
-                ),
-            ],
-        },
+        ),
+        const SizedBox(height: 10),
+        if (recentHistory.isEmpty)
+          const _SectionEmptyText(text: 'Your completed sessions will appear here')
+        else
+          HistoryBookingsCard(
+            bookings: recentHistory,
+            onBookingTap: (booking) =>
+                ChargingReceiptBottomSheet.show(context, booking),
+          ),
       ],
+    );
+  }
+}
+
+class _BookingsHeader extends StatelessWidget {
+  const _BookingsHeader({
+    required this.reservedCount,
+    required this.completedCount,
+    required this.onScanTap,
+  });
+
+  final int reservedCount;
+  final int completedCount;
+  final VoidCallback onScanTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'My bookings',
+                style: TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.homePrimaryGreen,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '$reservedCount reserved · $completedCount completed this month',
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppColors.greyColor,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
+        GestureDetector(
+          onTap: onScanTap,
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            decoration: BoxDecoration(
+              color: AppColors.homePrimaryGreen,
+              borderRadius: BorderRadius.circular(26),
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.qr_code_scanner_rounded,
+                  color: AppColors.whiteColor,
+                  size: 18,
+                ),
+                SizedBox(width: 8),
+                Text(
+                  'Scan',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.whiteColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SectionEmptyText extends StatelessWidget {
+  const _SectionEmptyText({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+      decoration: BoxDecoration(
+        color: AppColors.whiteColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppColors.homeCardBorder.withValues(alpha: 0.6),
+        ),
+      ),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          fontSize: 13.5,
+          color: AppColors.homeSubtitleGrey,
+        ),
+      ),
     );
   }
 }

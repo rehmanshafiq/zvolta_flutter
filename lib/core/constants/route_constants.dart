@@ -8,6 +8,7 @@ class RouteConstants {
   static const String home = '/home';
   static const String map = '/map';
   static const String bookings = '/bookings';
+  static const String bookingsHistory = '/bookings/history';
   static const String wallet = '/wallet';
   static const String profile = '/profile';
   static const String profileMyImpact = '/profile/my-impact';

@@ -102,10 +102,10 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
           const SizedBox(height: 18),
           AuthPrimaryButton(label: 'Sign In', onPressed: _onSignIn),
-          const SizedBox(height: 18),
-          const _OrContinueWith(),
-          const SizedBox(height: 16),
-          const _FacebookButton(),
+          // const SizedBox(height: 18),
+          // const _OrContinueWith(),
+          // const SizedBox(height: 16),
+          // const _FacebookButton(),
           const SizedBox(height: 18),
           Center(
             child: RichText(

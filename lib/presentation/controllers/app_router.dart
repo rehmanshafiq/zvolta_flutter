@@ -5,6 +5,7 @@ import 'package:zvolta_flutter/presentation/screens/auth/login_screen.dart';
 import 'package:zvolta_flutter/presentation/screens/auth/signup_screen.dart';
 import 'package:zvolta_flutter/presentation/screens/charge_sessions/charge_sessions_screen.dart';
 import 'package:zvolta_flutter/presentation/screens/bookings/bookings_screen.dart';
+import 'package:zvolta_flutter/presentation/screens/bookings/my_bookings_history_screen.dart';
 import 'package:zvolta_flutter/presentation/screens/home/home_screen.dart';
 import 'package:zvolta_flutter/presentation/screens/main/main_shell_screen.dart';
 import 'package:zvolta_flutter/presentation/screens/map/map_screen.dart';
@@ -80,6 +81,15 @@ class AppRouter {
                 path: RouteConstants.bookings,
                 name: 'bookings',
                 builder: (context, state) => const BookingsScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'history',
+                    name: 'bookingsHistory',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (context, state) =>
+                        const MyBookingsHistoryScreen(),
+                  ),
+                ],
               ),
             ],
           ),
